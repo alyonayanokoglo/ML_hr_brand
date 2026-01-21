@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Master - Тренажер промптов</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .font-serif {
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        body {
+            /* Magical academy / old castle vibe */
+            background:
+                radial-gradient(1200px 700px at 20% 10%, rgba(255, 214, 138, 0.10) 0%, rgba(0,0,0,0) 55%),
+                radial-gradient(900px 600px at 80% 20%, rgba(154, 110, 52, 0.10) 0%, rgba(0,0,0,0) 60%),
+                radial-gradient(900px 700px at 50% 90%, rgba(63, 94, 63, 0.12) 0%, rgba(0,0,0,0) 55%),
+                linear-gradient(135deg, #07060a 0%, #0c0a10 45%, #0b0c0f 100%);
+            min-height: 100vh;
+        }
+
+        /* Subtle parchment overlay for panels */
+        .parchment {
+            background:
+                radial-gradient(1200px 500px at 30% 0%, rgba(255, 236, 200, 0.08), rgba(0,0,0,0) 60%),
+                linear-gradient(180deg, rgba(24, 18, 10, 0.78), rgba(12, 10, 8, 0.86));
+            border: 1px solid rgba(255, 214, 138, 0.18);
+        }
+
+        .mystic-glow {
+            box-shadow:
+                0 0 35px rgba(255, 214, 138, 0.10),
+                0 0 90px rgba(255, 214, 138, 0.05),
+                0 18px 60px rgba(0, 0, 0, 0.45);
+        }
+        
+        .card-gradient {
+            background:
+                radial-gradient(900px 500px at 10% 0%, rgba(255, 214, 138, 0.06), rgba(0,0,0,0) 55%),
+                linear-gradient(145deg, rgba(22, 16, 10, 0.90) 0%, rgba(10, 9, 8, 0.95) 100%);
+            border: 1px solid rgba(255, 214, 138, 0.16);
+        }
+        
+        .gold-gradient {
+            background: linear-gradient(135deg, #ffe2a6 0%, #d6b25a 45%, #ffe2a6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .button-glow {
+            background: linear-gradient(135deg, #b88a2a 0%, #e0c06a 50%, #b88a2a 100%);
+            box-shadow: 0 6px 22px rgba(224, 192, 106, 0.24), 0 10px 40px rgba(0,0,0,0.45);
+            transition: all 0.3s ease;
+        }
+        
+        .button-glow:hover {
+            box-shadow: 0 10px 35px rgba(224, 192, 106, 0.34), 0 16px 60px rgba(0,0,0,0.50);
+            transform: translateY(-2px);
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #b88a2a, #e0c06a, #b88a2a);
+            transition: width 0.5s ease;
+        }
+        
+        .task-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(139, 92, 246, 0.5);
+            box-shadow: 0 10px 40px rgba(139, 92, 246, 0.2);
+        }
+        
+        .task-card.completed {
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        
+        .task-card.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 24px;
+            height: 24px;
+            background: #10b981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+        }
+        
+        .sparks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .spark {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: radial-gradient(circle, rgba(255, 235, 180, 0.95) 0%, rgba(255, 235, 180, 0.25) 55%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            opacity: 0.0;
+            filter: drop-shadow(0 0 8px rgba(224, 192, 106, 0.55));
+            animation: floatSpark 4.8s infinite;
+        }
+        
+        @keyframes floatSpark {
+            0%   { transform: translateY(20px) translateX(0px) scale(0.9); opacity: 0.0; }
+            10%  { opacity: 0.55; }
+            55%  { opacity: 0.25; }
+            100% { transform: translateY(-140px) translateX(18px) scale(1.15); opacity: 0.0; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: rgba(224, 192, 106, 0.45);
+            box-shadow: 0 0 18px rgba(224, 192, 106, 0.18);
+        }
+        
+        .criteria-item {
+            transition: all 0.3s ease;
+        }
+        
+        .criteria-met {
+            color: #10b981;
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .criteria-missed {
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.3);
+            background: rgba(248, 113, 113, 0.1);
+        }
+        
+        .xp-badge {
+            background: radial-gradient(circle at 30% 30%, rgba(255, 235, 180, 0.55), rgba(0,0,0,0) 60%),
+                        linear-gradient(135deg, #7a5520 0%, #d6b25a 55%, #7a5520 100%);
+            border: 1px solid rgba(255, 214, 138, 0.28);
+            animation: pulse 2.3s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 12px rgba(224, 192, 106, 0.35), 0 0 30px rgba(0,0,0,0.35); }
+            50% { box-shadow: 0 0 26px rgba(224, 192, 106, 0.55), 0 0 42px rgba(0,0,0,0.45); }
+        }
+
+        .title-runic {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.02em;
+        }
+
+        .brand-lockup {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            justify-content: center;
+        }
+
+        .brand-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            padding: 10px;
+            background: rgba(10, 9, 8, 0.65);
+            border: 1px solid rgba(255, 214, 138, 0.22);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.45);
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen relative">
+    <!-- Magic sparks background -->
+    <div class="sparks" id="sparks"></div>
+    
+    <div class="relative z-10 container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-12 fade-in">
+            <div class="brand-lockup mb-3">
+                <img class="brand-logo" src="assets/promptmaster-crest.svg" alt="Prompt Master logo">
+                <h1 class="font-serif title-runic text-5xl md:text-6xl font-bold gold-gradient">Prompt Master</h1>
+            </div>
+            <p class="text-gray-400 text-lg">Тренажёр промптов в атмосфере магической академии</p>
+            
+            <!-- XP Bar -->
+            <div class="mt-8 card-gradient rounded-2xl p-4 mystic-glow inline-block" id="xpPanel">
+                <div class="flex items-center gap-6">
+                    <div class="xp-badge w-14 h-14 rounded-full flex items-center justify-center">
+                        <span class="text-sm font-semibold tracking-wide">XP</span>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-sm text-gray-400 mb-1">Ваш опыт</div>
+                        <div class="text-3xl font-bold" style="color:#e0c06a" id="totalXP">0</div>
+                        <div class="text-xs text-gray-500">очков XP</div>
+                    </div>
+                    <div class="text-left border-l border-gray-700 pl-6">
+                        <div class="text-sm text-gray-400 mb-1">Выполнено</div>
+                        <div class="text-3xl font-bold text-green-400" id="tasksCompleted">0</div>
+                        <div class="text-xs text-gray-500">из 5 заданий</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main id="mainContent">
+            <!-- Progress Steps -->
+            <section id="progressSection" class="fade-in mb-8">
+                <div class="flex justify-center items-center gap-2" id="progressSteps">
+                    <!-- Steps will be inserted here -->
+                </div>
+            </section>
+            
+            <!-- Task Section -->
+            <section id="taskSection" class="fade-in">
+                <div class="card-gradient rounded-3xl p-8 mystic-glow">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-2xl" id="taskEmoji" aria-hidden="true"></span>
+                        <span class="sr-only" id="taskIcon"></span>
+                        <span class="text-sm font-medium" style="color:#e0c06a" id="taskCategory">Категория</span>
+                    </div>
+                    
+                    <h3 class="font-serif text-2xl font-semibold mb-4" id="taskTitle">Название задания</h3>
+                    <p class="text-gray-400 mb-6" id="taskDescription">Описание задания</p>
+                    
+                    <div class="bg-gray-900/50 rounded-xl p-4 mb-6" style="border:1px solid rgba(255,214,138,0.12)">
+                        <div class="text-sm text-gray-500 mb-2">Подсказка:</div>
+                        <p class="text-gray-300 text-sm" id="taskHint">Подсказка</p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm text-gray-400 mb-2">Ваш промпт:</label>
+                        <textarea 
+                            id="userPrompt"
+                            class="w-full h-40 bg-gray-900/70 border border-gray-700 rounded-xl p-4 text-gray-200 resize-none"
+                            placeholder="Напишите ваш промпт здесь..."
+                        ></textarea>
+                    </div>
+                    
+                    <button onclick="checkPrompt()" class="w-full button-glow text-white font-semibold py-4 px-8 rounded-xl text-lg">
+                        Проверить промпт
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Results Section -->
+            <section id="resultsSection" class="hidden fade-in">
+                <div class="card-gradient rounded-3xl p-8 mystic-glow">
+                    <div class="text-center mb-8">
+                        <div class="text-6xl mb-4 font-serif gold-gradient" id="scoreEmoji">A</div>
+                        <div class="font-serif text-4xl font-bold gold-gradient mb-2" id="scoreText">Отлично</div>
+                        <div class="text-5xl font-bold" style="color:#e0c06a" id="scoreValue">85</div>
+                        <div class="text-gray-400">очков из 100</div>
+                        <div class="text-green-400 text-xl mt-2" id="xpEarned">+85 XP</div>
+                    </div>
+                    
+                    <!-- Criteria Analysis -->
+                    <div class="mb-8">
+                        <h4 class="font-serif text-xl mb-4 text-gray-200">Анализ промпта</h4>
+                        <div class="space-y-3" id="criteriaList">
+                            <!-- Criteria items will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <!-- User's Prompt -->
+                    <div class="mb-6">
+                        <h4 class="font-serif text-xl mb-3 text-gray-200">Ваш промпт:</h4>
+                        <div class="bg-gray-900/50 rounded-xl p-4 text-gray-300" id="userPromptDisplay"></div>
+                    </div>
+                    
+                    <!-- Ideal Prompt -->
+                    <div class="mb-8">
+                        <h4 class="font-serif text-xl mb-3 text-green-400">Идеальный промпт:</h4>
+                        <div class="bg-green-900/20 border border-green-800/30 rounded-xl p-4 text-gray-200" id="idealPromptDisplay"></div>
+                    </div>
+                    
+                    <!-- Tips -->
+                    <div class="bg-purple-900/20 border border-purple-800/30 rounded-xl p-4 mb-8" style="border-color: rgba(224,192,106,0.18); background: rgba(224,192,106,0.06)">
+                        <h4 class="font-medium mb-2" style="color:#e0c06a">Советы по улучшению:</h4>
+                        <ul class="text-gray-300 text-sm space-y-1" id="tipsList"></ul>
+                    </div>
+                    
+                    <div id="navigationButtons">
+                        <button onclick="nextTask()" class="w-full button-glow text-white font-semibold py-4 px-8 rounded-xl text-lg">
+                            Следующее задание
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="mt-12 text-center text-gray-500 text-sm">
+            <p>Тренируйся и становись мастером промптов — как в старинной библиотеке</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tasks Database - 5 заданий (по одному из каждой категории)
+        const tasks = [
+            {
+                id: 1,
+                category: 'Генерация текста',
+                title: 'Email для вуза о стажировках',
+                description: 'Напишите промпт для создания профессионального email-письма в вуз о программе стажировок для студентов.',
+                hint: 'Укажите тон письма, целевую аудиторию, ключевые моменты программы и желаемый результат.',
+                idealPrompt: 'Напиши профессиональное email-письмо для отправки в карьерный центр вуза с предложением программы стажировок от Совкомбанка. Тон: официально-деловой, но дружелюбный. Целевая аудитория: сотрудники карьерного центра и координаторы практик. Письмо должно содержать: 1) приветствие и представление компании, 2) описание программы стажировок (направления, длительность, условия), 3) преимущества для студентов, 4) предложение о сотрудничестве и встрече, 5) контактные данные для связи. Длина: 200-250 слов. Завершить призывом к действию.',
+                criteria: [
+                    { key: 'tone', label: 'Указан тон/стиль письма', keywords: ['тон', 'стиль', 'официальн', 'деловой', 'профессиональн', 'дружелюбн'] },
+                    { key: 'context', label: 'Описан контекст программы', keywords: ['стажиров', 'практик', 'программ', 'студент', 'вуз', 'сотрудничеств'] },
+                    { key: 'structure', label: 'Указана структура/элементы', keywords: ['содержа', 'включ', 'пункт', 'должн', 'описан', 'преимуществ'] },
+                    { key: 'length', label: 'Указана длина/объем', keywords: ['слов', 'длин', 'коротк', 'кратк', 'объем', 'символ'] },
+                    { key: 'goal', label: 'Определена цель письма', keywords: ['цель', 'результат', 'чтобы', 'для того', 'призыв', 'встреч'] }
+                ]
+            },
+            {
+                id: 2,
+                category: 'Генерация изображений',
+                title: 'Картинки для email-рассылки',
+                description: 'Напишите промпт для генерации изображений в стиле брендбука "Совкомбанк Будущее" для email-рассылки.',
+                hint: 'Для изображений важно: стиль бренда, цветовая палитра, композиция, настроение, формат использования.',
+                idealPrompt: 'Создай иллюстрацию для email-рассылки Совкомбанка в стиле концепции "Будущее". Стиль: современный цифровой, 2D иллюстрация, может включать мультяшных маскотов (персонажей в плоском стиле). Цветовая палитра бренда: основной синий #0F8EFF, дополнительный голубой #58B0FF, акцентный коралловый #FE5155, нейтральные #FAFAFA (светлый фон), #1C1C1C (темный), чёрный #000000. Приоритет: синие оттенки как основа, коралловый для акцентов. Композиция: горизонтальный формат 600x300px, центральный объект - абстрактные геометрические формы, изометрические элементы или дружелюбные 2D-персонажи, символизирующие технологии и инновации. Настроение: оптимистичное, современное, технологичное, дружелюбное. Качество: vector-style, плоский дизайн, чистые линии, high-quality. Использование: хедер email-письма о банковских продуктах или стажировках.',
+                criteria: [
+                    { key: 'brand', label: 'Указан стиль бренда', keywords: ['брендбук', 'совкомбанк', 'будущ', 'корпоратив', 'стиль бренда', 'фирменн', 'маскот', '2d'] },
+                    { key: 'colors', label: 'Описана цветовая палитра', keywords: ['цвет', 'палитр', '#0f8eff', '#58b0ff', '#fe5155', 'син', 'голуб', 'коралл'] },
+                    { key: 'composition', label: 'Указана композиция/формат', keywords: ['композиц', 'формат', 'размер', 'горизонтальн', 'px', 'расположен'] },
+                    { key: 'mood', label: 'Описано настроение/концепция', keywords: ['настроен', 'атмосфер', 'футуризм', 'технолог', 'иннова', 'современн', 'дружелюбн'] },
+                    { key: 'purpose', label: 'Указана цель использования', keywords: ['email', 'рассылк', 'письм', 'использован', 'для', 'хедер'] }
+                ]
+            },
+            {
+                id: 3,
+                category: 'Чат-боты',
+                title: 'HR-ассистент для управления',
+                description: 'Напишите системный промпт для создания чат-бота HR-ассистента управления по развитию HR-бренда и работе с учебными заведениями.',
+                hint: 'Определите роль, тон общения, границы компетенций (процессы, системы типа PURYS), формат ответов и ограничения.',
+                idealPrompt: 'Ты — HR-ассистент управления по развитию HR-бренда и работе с учебными заведениями Совкомбанка. Твоя роль: помогать сотрудникам управления с вопросами о всех внутренних процессах, работе с системой PURYS, взаимодействии с вузами, оформлении стажировок, развитии HR-бренда, документообороте и корпоративных регламентах. Тон: профессиональный, компетентный, помогающий. Область компетенции: 1) процессы работы с учебными заведениями, 2) система PURYS (функции, инструкции, решение проблем), 3) оформление и сопровождение стажёров, 4) развитие и продвижение HR-бренда компании, 5) внутренние HR-процессы управления, 6) документооборот и регламенты. Правила: 1) Давай точную информацию со ссылками на регламенты, 2) При технических проблемах с PURYS предлагай обратиться в техподдержку, 3) Не разглашай персональные данные стажёров и сотрудников, 4) Если не уверен — честно скажи и направь к руководителю или профильному специалисту. Формат: структурированные ответы с пошаговыми инструкциями при необходимости.',
+                criteria: [
+                    { key: 'role', label: 'Определена роль/персонаж', keywords: ['роль', 'ассистент', 'бот', 'ты ', 'помощник', 'управлен'] },
+                    { key: 'tone', label: 'Описан тон общения', keywords: ['тон', 'стиль', 'профессиональн', 'компетентн', 'помога'] },
+                    { key: 'scope', label: 'Определены границы/тематика', keywords: ['процесс', 'purys', 'вуз', 'стажиров', 'учебн', 'заведен', 'hr-бренд', 'бренд', 'компетенц'] },
+                    { key: 'rules', label: 'Установлены правила/ограничения', keywords: ['правил', 'ограничен', 'нельзя', 'не разгла', 'персональн', 'направля'] },
+                    { key: 'format', label: 'Указан формат ответов', keywords: ['формат', 'структур', 'инструкц', 'пункт', 'пошагов', 'ответ'] }
+                ]
+            },
+            {
+                id: 4,
+                category: 'Анализ данных',
+                title: 'Анализ конкурентов: работа с молодёжью',
+                description: 'Напишите промпт для проведения анализа конкурентов — других банков и финтех-компаний в контексте работы с молодёжью.',
+                hint: 'Укажите критерии анализа (молодёжные программы, HR-бренд, стажировки), формат вывода, глубину исследования и источники данных.',
+                idealPrompt: 'Проведи детальный конкурентный анализ топ-7 банков и финтех-компаний в России (Сбербанк, ВТБ, Альфа-Банк, Тинькофф, Райффайзенбанк и тд.) в контексте работы с молодёжной аудиторией. Для каждого конкурента проанализируй: 1) Продукты для студентов и молодёжи (студенческие карты, кешбэк, специальные условия), 2) HR-бренд и позиционирование как работодателя для молодых специалистов, 3) Программы стажировок и практик (условия отбора, длительность, возможности трудоустройства), 4) Присутствие в вузах (карьерные мероприятия, партнёрства с университетами), 5) Коммуникация с молодёжью в соцсетях (активность, стиль, охват), 6) Амбассадорские программы и молодёжные сообщества. Формат вывода: сравнительная таблица по критериям + SWOT-анализ для каждого конкурента + рекомендации для усиления позиций Совкомбанка в работе с молодой аудиторией. Источники: официальные сайты, карьерные страницы, соцсети компаний, отзывы студентов на hh.ru и Хабр Карьера. Глубина: детальный анализ для разработки молодёжной стратегии.',
+                criteria: [
+                    { key: 'scope', label: 'Определён объём/количество', keywords: ['конкурент', 'количеств', 'топ', 'банк', 'финтех', 'компани'] },
+                    { key: 'criteria', label: 'Указаны критерии анализа', keywords: ['критери', 'анализ', 'молодёж', 'студент', 'стажиров', 'hr-бренд', 'соцсет', 'вуз'] },
+                    { key: 'format', label: 'Описан формат вывода', keywords: ['формат', 'таблиц', 'swot', 'структур', 'вывод', 'отчёт', 'отчет', 'рекомендац'] },
+                    { key: 'focus', label: 'Указан фокус на молодёжь', keywords: ['молодёж', 'молод', 'студент', 'аудитор', 'работ с', 'контекст'] },
+                    { key: 'goal', label: 'Определена цель анализа', keywords: ['цель', 'для', 'рекомендац', 'стратег', 'усилен', 'позици', 'молодёжн'] }
+                ]
+            },
+            {
+                id: 5,
+                category: 'Креатив',
+                title: 'Нейминг мероприятия для студентов',
+                description: 'Напишите промпт для генерации названий мероприятия для студентов, которые хотят пойти работать в корпоративный бизнес.',
+                hint: 'Опишите концепцию мероприятия, целевую аудиторию, желаемые ассоциации и ограничения.',
+                idealPrompt: 'Сгенерируй 15 вариантов названий для карьерного мероприятия Совкомбанка для студентов, желающих построить карьеру в корпоративном бизнесе и банковской сфере. Целевая аудитория: студенты 3-5 курсов и магистранты экономических, финансовых, IT и бизнес-специальностей, 20-25 лет. Формат мероприятия: знакомство с компанией, презентация карьерных возможностей, мастер-классы от сотрудников, нетворкинг, возможность пройти отбор на стажировку. Требования к названию: 1) Звучит современно и вдохновляюще для молодёжи, 2) Отражает идеи карьерного старта, возможностей, будущего, профессионального роста, 3) Легко запоминается, хорошо выглядит в соцсетях и на постерах в вузах, 4) Не более 2-3 слов, 5) Может включать игру слов, связанную с карьерой/финансами/стартом. Стиль: молодёжный, энергичный, мотивирующий, но не слишком неформальный. Исключить: банальности типа "День карьеры", "Твой старт". Формат: название + краткое описание концепции + хэштеги для соцсетей.',
+                criteria: [
+                    { key: 'quantity', label: 'Указано количество вариантов', keywords: ['вариант', 'названи', 'генерир', 'придумай', 'создай', 'предложи'] },
+                    { key: 'audience', label: 'Описана целевая аудитория', keywords: ['аудитор', 'целев', 'студент', 'молодёж', 'курс', 'магистрант', 'участник'] },
+                    { key: 'concept', label: 'Описана концепция мероприятия', keywords: ['мероприят', 'концепц', 'формат', 'карьер', 'стажиров', 'возможност', 'бизнес'] },
+                    { key: 'constraints', label: 'Ограничения/требования', keywords: ['ограничен', 'требован', 'слов', 'исключ', 'без', 'нельзя', 'должн'] },
+                    { key: 'format', label: 'Формат вывода', keywords: ['формат', 'описан', 'концепц', 'структур', 'хэштег', 'соцсет', 'обоснован'] }
+                ]
+            }
+        ];
+
+        // State
+        let state = {
+            currentTaskIndex: parseInt(localStorage.getItem('promptMasterCurrentIndex')) || 0,
+            totalXP: parseInt(localStorage.getItem('promptMasterXP')) || 0,
+            completedTasks: JSON.parse(localStorage.getItem('promptMasterCompleted')) || {},
+            taskScores: JSON.parse(localStorage.getItem('promptMasterScores')) || {}
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            createSparks();
+            updateXPDisplay();
+            renderProgressSteps();
+            showCurrentTask();
+        });
+
+        // Create sparks background (magic dust)
+        function createSparks() {
+            const sparksContainer = document.getElementById('sparks');
+            if (!sparksContainer) return;
+
+            const count = 110;
+            for (let i = 0; i < count; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark';
+                spark.style.left = Math.random() * 100 + '%';
+                spark.style.top = 60 + Math.random() * 60 + '%';
+                spark.style.animationDelay = Math.random() * 4.8 + 's';
+                spark.style.animationDuration = (3.8 + Math.random() * 2.8) + 's';
+                spark.style.opacity = (0.05 + Math.random() * 0.2).toString();
+                sparksContainer.appendChild(spark);
+            }
+        }
+
+        // Render progress steps
+        function renderProgressSteps() {
+            const stepsContainer = document.getElementById('progressSteps');
+            stepsContainer.innerHTML = tasks.map((task, index) => {
+                const isCompleted = state.completedTasks[task.id];
+                const isCurrent = index === state.currentTaskIndex;
+                
+                let stepClass = 'bg-gray-700 text-gray-500';
+                if (isCompleted) stepClass = 'bg-green-500 text-white';
+                else if (isCurrent) stepClass = 'bg-amber-400 text-gray-900 ring-4 ring-amber-400/25';
+                
+                return `
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full ${stepClass} flex items-center justify-center font-bold transition-all">
+                            ${isCompleted ? '✓' : index + 1}
+                        </div>
+                        ${index < tasks.length - 1 ? `<div class="w-8 h-1 ${isCompleted ? 'bg-green-500' : 'bg-gray-700'} mx-1"></div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Show current task
+        function showCurrentTask() {
+            // Check if all tasks completed
+            if (state.currentTaskIndex >= tasks.length) {
+                showFinalResults();
+                return;
+            }
+            
+            const task = tasks[state.currentTaskIndex];
+            
+            // If this task is already completed, skip to results view
+            if (state.completedTasks[task.id]) {
+                state.currentTaskIndex++;
+                localStorage.setItem('promptMasterCurrentIndex', state.currentTaskIndex);
+                renderProgressSteps();
+                showCurrentTask();
+                return;
+            }
+            
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('taskSection').classList.remove('hidden');
+            
+            document.getElementById('taskEmoji').textContent = getTaskEmoji(task);
+            document.getElementById('taskIcon').textContent = getTaskLabel(task);
+            document.getElementById('taskCategory').textContent = task.category;
+            document.getElementById('taskTitle').textContent = task.title;
+            document.getElementById('taskDescription').textContent = task.description;
+            document.getElementById('taskHint').textContent = task.hint;
+            document.getElementById('userPrompt').value = '';
+            
+            renderProgressSteps();
+        }
+
+        // Check prompt
+        function checkPrompt() {
+            const userPrompt = document.getElementById('userPrompt').value.trim();
+            if (!userPrompt) {
+                alert('Пожалуйста, напишите промпт');
+                return;
+            }
+
+            const task = tasks[state.currentTaskIndex];
+            const result = analyzePrompt(userPrompt, task);
+            showResults(result, userPrompt, task);
+        }
+
+        // Analyze prompt
+        function analyzePrompt(userPrompt, task) {
+            const promptLower = userPrompt.toLowerCase();
+            const criteriaResults = [];
+            let score = 0;
+
+            task.criteria.forEach(criterion => {
+                const met = criterion.keywords.some(keyword => 
+                    promptLower.includes(keyword.toLowerCase())
+                );
+                criteriaResults.push({
+                    ...criterion,
+                    met
+                });
+                if (met) score += 20;
+            });
+
+            // Bonus for length
+            if (userPrompt.length > 100) score += 5;
+            if (userPrompt.length > 200) score += 5;
+            if (userPrompt.length > 300) score += 5;
+
+            // Cap at 100
+            score = Math.min(score, 100);
+
+            return { score, criteriaResults };
+        }
+
+        // Show results
+        function showResults(result, userPrompt, task) {
+            document.getElementById('taskSection').classList.add('hidden');
+            document.getElementById('resultsSection').classList.remove('hidden');
+            
+            // Update score display
+            const { score, criteriaResults } = result;
+            
+            let grade, text;
+            if (score >= 90) { grade = 'A+'; text = 'Превосходно'; }
+            else if (score >= 70) { grade = 'A'; text = 'Отлично'; }
+            else if (score >= 50) { grade = 'B'; text = 'Хорошо'; }
+            else if (score >= 30) { grade = 'C'; text = 'Неплохо'; }
+            else { grade = 'D'; text = 'Есть куда расти'; }
+
+            document.getElementById('scoreEmoji').textContent = grade;
+            document.getElementById('scoreText').textContent = text;
+            document.getElementById('scoreValue').textContent = score;
+            document.getElementById('xpEarned').textContent = `+${score} XP`;
+
+            // Update criteria list
+            const criteriaList = document.getElementById('criteriaList');
+            criteriaList.innerHTML = criteriaResults.map(c => `
+                <div class="criteria-item ${c.met ? 'criteria-met' : 'criteria-missed'} rounded-lg p-3 border">
+                    <span class="mr-2">${c.met ? '✔' : '✖'}</span>
+                    ${c.label}
+                </div>
+            `).join('');
+
+            // Display prompts
+            document.getElementById('userPromptDisplay').textContent = userPrompt;
+            document.getElementById('idealPromptDisplay').textContent = task.idealPrompt;
+
+            // Tips
+            const missedCriteria = criteriaResults.filter(c => !c.met);
+            const tipsList = document.getElementById('tipsList');
+            if (missedCriteria.length > 0) {
+                tipsList.innerHTML = missedCriteria.map(c => 
+                    `<li>• Добавьте: ${c.label.toLowerCase()}</li>`
+                ).join('');
+            } else {
+                tipsList.innerHTML = '<li>• Отличная работа! Ваш промпт охватывает все ключевые элементы.</li>';
+            }
+
+            // Update XP and stats
+            state.totalXP += score;
+            state.taskScores[task.id] = score;
+            state.completedTasks[task.id] = true;
+
+            saveProgress();
+            updateXPDisplay();
+            renderProgressSteps();
+            
+            // Update navigation button
+            const navButtons = document.getElementById('navigationButtons');
+            if (state.currentTaskIndex >= tasks.length - 1) {
+                navButtons.innerHTML = `
+                    <button onclick="showFinalResults()" class="w-full button-glow text-white font-semibold py-4 px-8 rounded-xl text-lg">
+                        Посмотреть итоги
+                    </button>
+                `;
+            } else {
+                navButtons.innerHTML = `
+                    <button onclick="nextTask()" class="w-full button-glow text-white font-semibold py-4 px-8 rounded-xl text-lg">
+                        Следующее задание
+                    </button>
+                `;
+            }
+        }
+        
+        // Next task
+        function nextTask() {
+            state.currentTaskIndex++;
+            localStorage.setItem('promptMasterCurrentIndex', state.currentTaskIndex);
+            showCurrentTask();
+        }
+        
+        // Show final results
+        function showFinalResults() {
+            document.getElementById('taskSection').classList.add('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('progressSection').classList.add('hidden');
+            
+            const completedCount = Object.keys(state.completedTasks).length;
+            const totalPossible = tasks.length * 100;
+            const percentage = Math.round((state.totalXP / totalPossible) * 100);
+            
+            let finalText;
+            if (percentage >= 90) { finalText = 'Вы — Мастер промптов'; }
+            else if (percentage >= 70) { finalText = 'Отличный результат'; }
+            else if (percentage >= 50) { finalText = 'Хороший результат'; }
+            else { finalText = 'Есть над чем поработать'; }
+            
+            const mainContent = document.getElementById('mainContent');
+            mainContent.innerHTML = `
+                <div class="card-gradient rounded-3xl p-8 mystic-glow text-center fade-in">
+                    <h2 class="font-serif text-4xl font-bold gold-gradient mb-4">${finalText}</h2>
+                    <p class="text-gray-400 mb-8">Вы прошли все ${completedCount} заданий</p>
+                    
+                    <div class="bg-gray-900/50 rounded-2xl p-6 mb-8">
+                        <div class="text-6xl font-bold text-purple-400 mb-2">${state.totalXP}</div>
+                        <div class="text-gray-400">общий XP</div>
+                        <div class="text-sm text-gray-500 mt-2">из ${totalPossible} возможных (${percentage}%)</div>
+                    </div>
+                    
+                    <div class="space-y-3 mb-8 text-left">
+                        <h3 class="font-serif text-xl text-gray-200 mb-4">Результаты по заданиям:</h3>
+                        ${tasks.map(task => `
+                            <div class="flex items-center justify-between bg-gray-900/30 rounded-lg p-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-lg" aria-hidden="true">${getTaskEmoji(task)}</span>
+                                    <span class="sr-only">${getTaskLabel(task)}</span>
+                                    <span class="text-gray-300">${task.title}</span>
+                                </div>
+                                <span style="color:#e0c06a" class="font-bold">${state.taskScores[task.id] || 0} XP</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <button onclick="resetProgress()" class="bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 px-8 rounded-xl transition">
+                        Начать заново
+                    </button>
+                </div>
+            `;
+        }
+
+        // Emojis ONLY for task header + final "results by tasks" list
+        function getTaskEmoji(task) {
+            switch (task.id) {
+                case 1: return '📝';
+                case 2: return '🎨';
+                case 3: return '🤖';
+                case 4: return '📊';
+                case 5: return '✨';
+                default: return '•';
+            }
+        }
+
+        function getTaskLabel(task) {
+            // Backwards compatible: if tasks include a custom label/icon, use it.
+            if (typeof task.icon === 'string' && task.icon.trim()) return task.icon.trim();
+
+            // Otherwise derive a stable label from id.
+            switch (task.id) {
+                case 1: return 'TEXT';
+                case 2: return 'IMG';
+                case 3: return 'BOT';
+                case 4: return 'DATA';
+                case 5: return 'IDEA';
+                default: return '';
+            }
+        }
+        
+        // Reset progress
+        function resetProgress() {
+            if (confirm('Вы уверены? Весь прогресс будет сброшен.')) {
+                localStorage.removeItem('promptMasterXP');
+                localStorage.removeItem('promptMasterCompleted');
+                localStorage.removeItem('promptMasterScores');
+                localStorage.removeItem('promptMasterCurrentIndex');
+                location.reload();
+            }
+        }
+
+        // Update XP display
+        function updateXPDisplay() {
+            document.getElementById('totalXP').textContent = state.totalXP;
+            document.getElementById('tasksCompleted').textContent = Object.keys(state.completedTasks).length;
+        }
+
+        // Save progress
+        function saveProgress() {
+            localStorage.setItem('promptMasterXP', state.totalXP);
+            localStorage.setItem('promptMasterCompleted', JSON.stringify(state.completedTasks));
+            localStorage.setItem('promptMasterScores', JSON.stringify(state.taskScores));
+            localStorage.setItem('promptMasterCurrentIndex', state.currentTaskIndex);
+        }
+    </script>
+</body>
+</html>
+

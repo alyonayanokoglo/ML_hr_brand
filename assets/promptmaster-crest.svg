@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="g" x1="120" y1="80" x2="392" y2="432" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE2A6"/>
+      <stop offset="0.5" stop-color="#D6B25A"/>
+      <stop offset="1" stop-color="#B88A2A"/>
+    </linearGradient>
+    <radialGradient id="r" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(256 188) rotate(90) scale(200)">
+      <stop stop-color="#FFF2D2" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="
+        1 0 0 0 0
+        0 0.88 0 0 0
+        0 0 0.5 0 0
+        0 0 0 0.6 0" result="c"/>
+      <feMerge>
+        <feMergeNode in="c"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Shield -->
+  <path d="M256 52c62 46 128 56 168 64v142c0 122-82 196-168 226C170 454 88 380 88 258V116c40-8 106-18 168-64z"
+        fill="rgba(10,9,8,0.9)" stroke="url(#g)" stroke-width="10"/>
+  <path d="M256 70c54 39 111 49 145 56v128c0 109-73 175-145 202C184 429 111 363 111 254V126c34-7 91-17 145-56z"
+        fill="url(#r)" stroke="rgba(255,214,138,0.22)" stroke-width="2"/>
+
+  <!-- Book -->
+  <g filter="url(#glow)">
+    <path d="M164 244c0-22 18-40 40-40h62c16 0 30 6 40 16 10-10 24-16 40-16h22c22 0 40 18 40 40v98c0 10-8 18-18 18h-74c-15 0-28 6-37 15-9-9-22-15-37-15h-86c-10 0-18-8-18-18v-98z"
+          fill="rgba(12,10,8,0.88)" stroke="rgba(255,214,138,0.40)" stroke-width="3"/>
+    <path d="M306 220v140" stroke="rgba(255,214,138,0.35)" stroke-width="2"/>
+    <path d="M188 246h86M188 272h86M188 298h86" stroke="rgba(255,214,138,0.22)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M330 246h52M330 272h52M330 298h52" stroke="rgba(255,214,138,0.22)" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Wand + spark -->
+  <g filter="url(#glow)">
+    <path d="M334 148l86 86" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M425 140l-8 18-18 8 18 8 8 18 8-18 18-8-18-8-8-18z" fill="url(#g)"/>
+  </g>
+
+  <!-- Letters -->
+  <text x="256" y="420" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="34" font-weight="700" fill="url(#g)" style="letter-spacing:0.08em">
+    PM
+  </text>
+</svg>
+
